@@ -1,10 +1,12 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("node:path");
 
 describe("language-yaml conservative indentation", () => {
   let editor;
 
   beforeEach(async () => {
-    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, ".."));
+    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, "../.."));
     for (const grammar of pack.grammars) {
       if (grammar.queryPaths?.indentsQuery) await grammar.getQuery("indentsQuery");
     }
@@ -17,7 +19,7 @@ describe("language-yaml conservative indentation", () => {
 
   async function setText(source) {
     editor.setText(source);
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
   }
 
   async function enter(source, expected, row = 0) {
@@ -25,10 +27,8 @@ describe("language-yaml conservative indentation", () => {
     editor.setCursorBufferPosition([row, Infinity]);
     editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
     await editor.whenGrammarSettled();
-    expect(editor.lineTextForBufferRow(row + 1))
-      .withContext(source)
-      .toBe(" ".repeat(expected));
-    expect(editor.getCursorBufferPosition().column).withContext(source).toBe(expected);
+    assert.equal(editor.lineTextForBufferRow(row + 1), " ".repeat(expected), source);
+    assert.equal(editor.getCursorBufferPosition().column, expected, source);
   }
 
   it("indents empty values and scalar headers without guessing after completed values", async () => {
@@ -43,7 +43,7 @@ describe("language-yaml conservative indentation", () => {
     const before = editor.getText().split("\n");
     await editor.autoIndentBufferRows(0, editor.getLastBufferRow());
     for (const row of [1, 2, 3, 5, 6]) {
-      expect(editor.lineTextForBufferRow(row)).withContext(String(row)).toBe(before[row]);
+      assert.equal(editor.lineTextForBufferRow(row), before[row], String(row));
     }
   });
 });

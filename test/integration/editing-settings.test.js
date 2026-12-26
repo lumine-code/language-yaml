@@ -1,11 +1,12 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("node:path");
 
 describe("yaml editing settings", () => {
   let editor;
 
   beforeEach(async () => {
-    jasmine.useRealClock();
-    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, ".."));
+    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, "../.."));
     await pack.resourceLoadPromise;
     editor = await lumine.workspace.open();
     editor.setGrammar(lumine.grammars.grammarForScopeName("source.yaml"));
@@ -17,7 +18,7 @@ describe("yaml editing settings", () => {
 
   async function setText(text) {
     editor.setText(text);
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
   }
 
   it("pairs supported syntax without inventing unsupported quotes or containers", async () => {
@@ -35,9 +36,7 @@ describe("yaml editing settings", () => {
       editor.setCursorBufferPosition([editor.getLastBufferRow(), Infinity]);
       await editor.insertText(typed);
       await editor.whenGrammarSettled();
-      expect(editor.getText())
-        .withContext(typed)
-        .toBe("" + expected);
+      assert.equal(editor.getText(), "" + expected, typed);
     }
   });
 });

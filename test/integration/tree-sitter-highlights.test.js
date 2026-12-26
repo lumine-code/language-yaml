@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
 
-const HIGHLIGHTS_PATH = path.join(__dirname, "..", "grammars", "yaml-highlights.scm");
+const HIGHLIGHTS_PATH = path.join(__dirname, "../..", "grammars", "yaml-highlights.scm");
 
 describe("YAML Tree-sitter highlights", () => {
   let editor;
@@ -28,13 +30,14 @@ describe("YAML Tree-sitter highlights", () => {
   }
 
   function expectLocalTile(captures) {
-    expect(captures.length).toBeLessThanOrEqual(24);
-    expect(
+    assert.ok(captures.length <= 24);
+    assert.equal(
       captures.every(
         (capture) =>
           capture.node.startPosition.row >= 3000 && capture.node.startPosition.row < 3006,
       ),
-    ).toBe(true);
+      true,
+    );
   }
 
   it("preserves flow-sequence and flow-mapping delimiter scopes", async () => {
@@ -44,12 +47,16 @@ describe("YAML Tree-sitter highlights", () => {
       const column = editor.lineTextForBufferRow(row).indexOf(text);
       return editor.scopeDescriptorForBufferPosition([row, column]).getScopesArray();
     };
-    expect(scopesAt(0, "[")).toContain("punctuation.definition.sequence.begin.bracket.square.yaml");
-    expect(scopesAt(0, "]")).toContain("punctuation.definition.sequence.end.bracket.square.yaml");
-    expect(scopesAt(1, "{")).toContain(
-      "punctuation.definition.dictionary.begin.bracket.curly.yaml",
+    assert.ok(
+      scopesAt(0, "[").includes("punctuation.definition.sequence.begin.bracket.square.yaml"),
     );
-    expect(scopesAt(1, "}")).toContain("punctuation.definition.dictionary.end.bracket.curly.yaml");
+    assert.ok(scopesAt(0, "]").includes("punctuation.definition.sequence.end.bracket.square.yaml"));
+    assert.ok(
+      scopesAt(1, "{").includes("punctuation.definition.dictionary.begin.bracket.curly.yaml"),
+    );
+    assert.ok(
+      scopesAt(1, "}").includes("punctuation.definition.dictionary.end.bracket.curly.yaml"),
+    );
   });
 
   it("keeps large flow collections leaf-rooted with local tile captures", async () => {
@@ -71,8 +78,8 @@ describe("YAML Tree-sitter highlights", () => {
     expectLocalTile(await rawCaptures(3000, 3006));
 
     const query = fs.readFileSync(HIGHLIGHTS_PATH, "utf8");
-    expect(query).toContain("(#is? test.childOfType flow_sequence)");
-    expect(query).toContain("(#is? test.childOfType flow_mapping)");
-    expect(query).not.toMatch(/\(flow_(?:sequence|mapping)\s+"[[{]"/);
+    assert.ok(query.includes("(#is? test.childOfType flow_sequence)"));
+    assert.ok(query.includes("(#is? test.childOfType flow_mapping)"));
+    assert.doesNotMatch(query, /\(flow_(?:sequence|mapping)\s+"[[{]"/);
   });
 });

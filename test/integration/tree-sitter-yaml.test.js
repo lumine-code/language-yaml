@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Tree-sitter YAML grammar", () => {
   beforeEach(async () => {
     await lumine.packages.activatePackage("language-yaml");
@@ -15,7 +17,7 @@ describe("Tree-sitter YAML grammar", () => {
     await editor.getBuffer().languageMode.ready;
 
     const rootNode = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => node.parent == null);
-    expect(rootNode.endPosition.row).toBe(32768);
-    expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
+    assert.equal(rootNode.endPosition.row, 32768);
+    assert.equal(editor.languageMode.tree.rootNode.hasError, false);
   });
 });
